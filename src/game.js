@@ -46,10 +46,6 @@ let fpsText = null;
 async function initGame() {
   if (app) return;
 
-  await assetsLoader.preload()
-
-  await useSound.preload()
-
   app = new Application();
 
   // 取得視窗尺寸
@@ -80,6 +76,27 @@ async function initGame() {
   document.body.appendChild(app.canvas);
 
   createSpaceBackground();
+
+  // 先顯示 loading 進度條，再同步預載圖片與音效資源
+  const loading = useScene.loading();
+  let assetsProgress = 0;
+  let soundProgress = 0;
+  const updateProgress = () => {
+    loading.setProgress(assetsProgress * 0.5 + soundProgress * 0.5);
+  };
+
+  await Promise.all([
+    assetsLoader.preload((progress) => {
+      assetsProgress = progress;
+      updateProgress();
+    }),
+    useSound.preload((progress) => {
+      soundProgress = progress;
+      updateProgress();
+    }),
+  ]);
+
+  await loading.finish();
 
   initHitboxDebug(app);
 
