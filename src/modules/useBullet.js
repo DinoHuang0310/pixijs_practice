@@ -16,13 +16,16 @@ export default (parent) => {
     const spacing = parent.width * 0.2;
     const startX = parent.x - ((count - 1) * spacing) / 2;
     const y = parent.y - parent.height / 2;
-    const size = app.screen.width * 0.003;
+    const size = app.screen.width * 0.002;
     const bulletSpeed = 12;
 
     useSound.play('shoot');
 
     const createBullet = (x) => {
-      const bullet = new Graphics().circle(0, 0, size).fill(0xffffff);
+      // const bullet = new Graphics().circle(0, 0, size).fill(0xffffff);
+      const bullet = new Graphics()
+        .ellipse(0, 0, size * 0.7, size * 1.5)
+        .fill(0xffffff);
       bullet.x = x;
       bullet.y = y;
       bullet.speed = bulletSpeed;

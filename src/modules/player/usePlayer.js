@@ -253,7 +253,7 @@ const createPlayer = () => {
 
     // console.log(deltaSec)
     if (status.isTriggerSpeedup) {
-      const tickRate = 12; // 每秒扣幾次 energy
+      const tickRate = 25; // 加速消耗的energy
       speedupElapsed += deltaSec;
 
       if (speedupElapsed >= 1 / tickRate) {

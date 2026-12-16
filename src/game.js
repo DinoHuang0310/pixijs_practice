@@ -11,6 +11,7 @@ import {
 import useSound from './composables/useSound'
 import useKeyboard from './composables/useKeyboard'
 import { initHitboxDebug, toggleHitboxDebug } from './composables/useHitboxDebug'
+import { createSpaceBackground } from './modules/background/createSpaceBackground'
 import useScene from './scene';
 
 // Create a new application
@@ -70,13 +71,15 @@ async function initGame() {
 
   // 初始化 PIXI 應用
   await app.init({
-    background: '#2f2f2f',
+    background: '#04050a',
     width: stageWidth,
     height: stageHeight,
   });
 
   // Append the application canvas to the document body
   document.body.appendChild(app.canvas);
+
+  createSpaceBackground();
 
   initHitboxDebug(app);
 
