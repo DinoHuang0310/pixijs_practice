@@ -6,7 +6,8 @@ import assetsLoader from '../../assetsLoader'
 import useKeyboard from '../../composables/useKeyboard'
 import useContain from '../../composables/useContain'
 import useBullet from '../useBullet'
-import useHitTestRectangle from '../../composables/useHitTestRectangle'
+import useHitTestPixel from '../../composables/useHitTestPixel'
+import { registerHitboxDebug, unregisterHitboxDebug } from '../../composables/useHitboxDebug'
 import { getScaleByPercentage, toRealSpeed } from '../../composables/useMath'
 import { getPlayerStatus, resetPlayerStatus, playerEmitter } from './status'
 
@@ -69,7 +70,7 @@ const createPlayer = () => {
     let newVX = 0;
     if (leftActive) newVX -= finalSpeed;
     if (rightActive) newVX += finalSpeed;
-    
+
     const { currentFrame } = plane;
     if (newVX === 0 && currentFrame !== 0) {
       plane.stop();
@@ -108,45 +109,45 @@ const createPlayer = () => {
     setVX();
     setVY();
   });
-  
-  const {left, up, right, down, skill, shot, speedUp} = keyboardEvents
-  left.press = function() {
+
+  const { left, up, right, down, skill, shot, speedUp } = keyboardEvents
+  left.press = function () {
     left.active = true;
     setVX()
   };
-  left.release = function() {
+  left.release = function () {
     left.active = false;
     setVX()
   };
 
-  up.press = function() {
+  up.press = function () {
     up.active = true;
     setVY()
   };
-  up.release = function() {
+  up.release = function () {
     up.active = false;
     setVY()
   };
 
-  right.press = function() {
+  right.press = function () {
     right.active = true;
     setVX()
   };
-  right.release = function() {
+  right.release = function () {
     right.active = false;
     setVX()
   };
 
-  down.press = function() {
+  down.press = function () {
     down.active = true;
     setVY()
   };
-  down.release = function() {
+  down.release = function () {
     down.active = false;
     setVY()
   };
 
-  skill.press = function() {
+  skill.press = function () {
     if (!status.skills.length) {
       console.log('no skill')
       return;
@@ -156,7 +157,7 @@ const createPlayer = () => {
 
     const { cost } = activeSkill
     if (status.energy < cost) return;
-    
+
     const { lastExecute, cooldown, dashboard, execute } = activeSkill
     const now = gameStatus.gameTimer
     if (!lastExecute || now - lastExecute > cooldown) {
@@ -180,7 +181,7 @@ const createPlayer = () => {
   //   setEnergy(shootCost * -1)
   //   fire()
   // }
-  
+
   // 控制播放方向和終止幀
   plane.onFrameChange = (frame) => {
     if (left.isDown && frame === maxFrameLeft) {
@@ -249,7 +250,7 @@ const createPlayer = () => {
       fire();
       customElapsed -= fireInterval; // 減去間隔，避免累積誤差
     }
-  
+
     // console.log(deltaSec)
     if (status.isTriggerSpeedup) {
       const tickRate = 12; // 每秒扣幾次 energy
@@ -282,14 +283,14 @@ const createPlayer = () => {
     const { enemies, endGame } = gameStatus
     for (let j = enemies.length - 1; j >= 0; j--) {
       const enemy = enemies[j];
-      if (useHitTestRectangle(enemy.body, plane)) {
+      if (useHitTestPixel(enemy.body, plane)) {
         app.ticker.remove(animate);
         status.rotateSpeed = 0;
 
         const { explosion } = useAnimation()
         const { x, y, width, height } = plane.getBounds()
-        explosion({x: x + width / 2, y: y + height / 2})
-        
+        explosion({ x: x + width / 2, y: y + height / 2 })
+
         plane.visible = false;
         energyBar.visible = false;
 
@@ -300,6 +301,7 @@ const createPlayer = () => {
   }
 
   app.stage.addChild(plane);
+  registerHitboxDebug(plane, 'player');
 
   // render
   app.ticker.add(animate);
@@ -314,6 +316,7 @@ const createPlayer = () => {
 
     resetPlayerStatus()
 
+    unregisterHitboxDebug(plane)
     plane.destroy({ children: true, texture: false, baseTexture: false })
     plane = null
 

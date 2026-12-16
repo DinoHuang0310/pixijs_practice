@@ -10,6 +10,7 @@ import {
 // import useAnimation from './modules/animations/useAnimation'
 import useSound from './composables/useSound'
 import useKeyboard from './composables/useKeyboard'
+import { initHitboxDebug, toggleHitboxDebug } from './composables/useHitboxDebug'
 import useScene from './scene';
 
 // Create a new application
@@ -28,6 +29,7 @@ const gameStatus = {
     app.ticker.remove(gameStatus.gameLoop);
     gameStatus.gameLoop = null;
     gameStatus.isGameOver = true;
+    useSound.stop('bgm')
     useSound.play('gameover')
 
     const player = getPlayer()
@@ -42,7 +44,7 @@ let fpsText = null;
 
 async function initGame() {
   if (app) return;
-  
+
   await assetsLoader.preload()
 
   await useSound.preload()
@@ -76,8 +78,13 @@ async function initGame() {
   // Append the application canvas to the document body
   document.body.appendChild(app.canvas);
 
+  initHitboxDebug(app);
+
   const toggleGame = useKeyboard(9)
   toggleGame.press = gameStatus.togglePause
+
+  const toggleHitbox = useKeyboard(72) // H 鍵切換碰撞框 debug 畫面
+  toggleHitbox.press = toggleHitboxDebug
 
   useScene.start()
   // gameStart()
@@ -100,6 +107,7 @@ const resetGameStatus = () => {
 
 const gameStart = () => {
   useSound.play('gamestart')
+  useSound.play('bgm')
   resetGameStatus()
 
   // 建立玩家
@@ -137,7 +145,7 @@ const gameStart = () => {
   let lastShownTime = 0;
   const gameLoop = ({ deltaTime }) => {
     if (gameStatus.isPause) return;
-    
+
     const { FPS } = app.ticker
     if (FPS < 50) console.warn('FPS: ' + FPS.toFixed());
     if (gameStatus.fps !== FPS) {

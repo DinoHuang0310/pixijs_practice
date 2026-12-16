@@ -1,9 +1,11 @@
 import { getGameStatus } from '../../game';
 import useAnimation from '../animations/useAnimation'
 import useSound from '../../composables/useSound'
+import { registerHitboxDebug, unregisterHitboxDebug } from '../../composables/useHitboxDebug'
 
 const createBaseEnemy = ({ body, hp, point, speed, onDeath = null, onDestroy = null }) => {
   const gameStatus = getGameStatus()
+  registerHitboxDebug(body, 'enemy')
 
   const enemy = {
     body,
@@ -11,8 +13,9 @@ const createBaseEnemy = ({ body, hp, point, speed, onDeath = null, onDestroy = n
     point,
     hp,
     remove: () => {
+      unregisterHitboxDebug(enemy.body);
       enemy.body.destroy({ children: true, texture: false, baseTexture: false });
-      
+
       // 從 enemies 陣列中移除該實體
       const { enemies } = gameStatus
       const target = enemies.indexOf(enemy);
@@ -32,7 +35,7 @@ const createBaseEnemy = ({ body, hp, point, speed, onDeath = null, onDestroy = n
       if (enemy.hp <= 0) {
         const { explosion } = useAnimation()
         const { x, y, width, height } = enemy.body.getBounds()
-        explosion({x: x + width / 2, y: y + height / 2})
+        explosion({ x: x + width / 2, y: y + height / 2 })
         useSound.play('getPoint')
 
         enemy.remove()
